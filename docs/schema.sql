@@ -295,3 +295,32 @@ CREATE POLICY "Anyone can read clinic settings" ON public.clinic_settings FOR SE
 
 DROP POLICY IF EXISTS "Staff and admin can modify clinic settings" ON public.clinic_settings;
 CREATE POLICY "Staff and admin can modify clinic settings" ON public.clinic_settings FOR ALL USING (current_user_role() IN ('staff', 'admin'));
+
+-- ==============================================================================
+-- 8. AUTOMATIC CLEANUP FOR EXPIRED / UNFULFILLED APPOINTMENTS (No-show)
+-- ==============================================================================
+CREATE OR REPLACE FUNCTION public.cleanup_expired_appointments()
+RETURNS void AS $$
+BEGIN
+  -- 1. Mark past queue tickets that were never completed as 'No-show'
+  UPDATE public.queue_entries
+  SET status = 'No-show'
+  WHERE status IN ('Waiting', 'Now Serving')
+    AND queue_date < CURRENT_DATE;
+
+  -- 2. Mark appointments tied to past schedules as 'No-show'
+  UPDATE public.appointments a
+  SET status = 'No-show'
+  FROM public.schedules s
+  WHERE a.schedule_id = s.schedule_id
+    AND a.status IN ('Booked', 'Checked-in')
+    AND s.date < CURRENT_DATE;
+
+  -- 3. Mark walk-ins / unscheduled bookings from past days as 'No-show'
+  UPDATE public.appointments
+  SET status = 'No-show'
+  WHERE schedule_id IS NULL
+    AND status IN ('Booked', 'Checked-in')
+    AND created_at::DATE < CURRENT_DATE;
+END;
+$$ LANGUAGE plpgsql SECURITY DEFINER;
