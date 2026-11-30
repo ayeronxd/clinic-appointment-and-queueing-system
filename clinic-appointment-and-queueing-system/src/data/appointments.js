@@ -57,10 +57,24 @@ export async function bookAppointment({ patientId, doctorId, scheduleId, reason 
 }
 
 /**
+ * Automatically cleans up past-date appointments and queue tickets
+ * that were never checked-in or completed, marking them as 'No-show'.
+ */
+export async function cleanupExpiredAppointments() {
+  try {
+    await supabase.rpc("cleanup_expired_appointments");
+  } catch (err) {
+    console.warn("cleanup_expired_appointments warning:", err);
+  }
+}
+
+/**
  * Fetch all appointments for a specific patient.
  * Joins doctor name and schedule details.
  */
 export async function getPatientAppointments(patientId) {
+  await cleanupExpiredAppointments();
+
   const { data, error } = await supabase
     .from("appointments")
     .select(`

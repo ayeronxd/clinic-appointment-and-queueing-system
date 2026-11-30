@@ -1,10 +1,12 @@
 import { supabase } from "./supabase";
+import { cleanupExpiredAppointments } from "./appointments";
 
 /**
  * Fetch daily report statistics for a given date (default today).
  * Aggregates appointments, active queue entries, physician load, and wait times.
  */
 export async function getDailyReport(dateString) {
+  await cleanupExpiredAppointments();
   const selectedDate = dateString || new Date().toISOString().split("T")[0];
 
   // 1. Fetch queue entries for this date with appointment & doctor details

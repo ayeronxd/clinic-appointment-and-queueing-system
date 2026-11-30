@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useAuth } from "../../components/AuthContext";
 import { getPatientAppointments } from "../../data/appointments";
 import { getClinicOperatingStatus } from "../../data/schedules";
+import { getTodayDateString } from "../../data/queue";
 import { getOperatingMode, subscribeToClinicMode } from "../../data/clinicSettings";
 import StatusBadge from "../../components/StatusBadge";
 import LoadingSpinner from "../../components/LoadingSpinner";
@@ -29,7 +30,12 @@ export default function PatientDashboard() {
 
   if (loading) return <LoadingSpinner message="Loading patient portal…" />;
 
-  const activeAppts = appointments.filter((a) => ["Booked", "Checked-in", "Now Serving"].includes(a.status));
+  const todayStr = getTodayDateString();
+  const activeAppts = appointments.filter((a) => {
+    if (!["Booked", "Checked-in", "Now Serving"].includes(a.status)) return false;
+    const apptDate = a.schedules?.date || a.created_at?.slice(0, 10);
+    return apptDate ? apptDate >= todayStr : true;
+  });
   const completed   = appointments.filter((a) => a.status === "Completed");
   const nextActive  = activeAppts[0] || null;
   const firstName   = profile?.full_name?.split(" ")[0] || "Patient";
