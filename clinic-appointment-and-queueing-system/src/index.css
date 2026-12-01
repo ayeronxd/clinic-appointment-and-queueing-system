@@ -1227,6 +1227,86 @@ a {
 .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
 .grid-auto { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
+.admin-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.doctors-layout-grid {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.doctor-roster-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  min-height: 54px;
+  border: none;
+  border-bottom: 1px solid var(--border-xs);
+  border-left: 3px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.doctor-roster-btn:hover {
+  background: #f8fafc;
+}
+.doctor-roster-btn:active {
+  background: #e0f2fe;
+}
+.doctor-roster-btn.selected {
+  background: #f0f9ff;
+  border-left-color: #0284c7;
+}
+.doctor-roster-btn:last-child {
+  border-bottom: none;
+}
+
+.desktop-table-view { display: block; }
+.mobile-card-list { display: none; }
+
+.mobile-record-item {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mobile-record-item:last-child {
+  border-bottom: none;
+}
+
+.btn-icon-danger {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+  touch-action: manipulation;
+}
+.btn-icon-danger:hover {
+  background: #fee2e2;
+}
+.btn-icon-danger:active {
+  background: #fecaca;
+}
 
 .content-grid-main-side {
   display: grid;
@@ -1289,9 +1369,26 @@ a {
   display: none;
 }
 
+@media (max-width: 1024px) {
+  .doctors-layout-grid {
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 16px;
+  }
+}
+
 @media (max-width: 960px) {
   .content-grid-main-side {
     grid-template-columns: 1fr;
+  }
+  .admin-stats-grid {
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .doctors-layout-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
   }
 }
 
@@ -1469,20 +1566,34 @@ a {
     touch-action: manipulation;
   }
   .btn-sm {
-    min-height: 38px;
-    padding: 6px 12px;
-    font-size: 0.8rem;
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 0.84rem;
+  }
+  .modal-close {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+  }
+  .modal-close:active {
+    background: var(--border-xs);
   }
 
   /* Cards and Surfaces */
   .card {
-    padding: 16px;
     margin-bottom: 16px;
     border-radius: 12px;
   }
   .card-header {
+    padding: 14px 16px;
     flex-wrap: wrap;
     gap: 10px;
+  }
+  .card-body {
+    padding: 16px;
   }
 
   /* Typography & Headers */
@@ -1491,6 +1602,9 @@ a {
     align-items: stretch;
     gap: 12px;
     margin-bottom: 16px;
+  }
+  .page-header > .btn {
+    justify-content: center;
   }
   .page-header-left {
     width: 100%;
@@ -1503,15 +1617,28 @@ a {
   }
 
   /* Grids */
-  .grid-2, .grid-3 {
-    grid-template-columns: 1fr;
-    gap: 12px;
+  .grid-2, .grid-3, .admin-stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
   }
   .stat-card {
-    padding: 14px 16px;
+    padding: 12px 16px;
   }
   .stat-value {
-    font-size: 1.8rem;
+    font-size: 1.5rem;
+  }
+  .stat-icon-wrapper {
+    width: 42px;
+    height: 42px;
+    font-size: 1.2rem;
+  }
+
+  .desktop-table-view {
+    display: none;
+  }
+  .mobile-card-list {
+    display: flex;
+    flex-direction: column;
   }
 
   /* Responsive Tables with Smooth Momentum Scrolling */
